@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Caption positioning feature allowing users to place captions in 9 different positions (top/center/bottom and left/center/right)
+- New test suite for caption positioning
+
+### Changed
+
+- Default caption position is now bottom-center instead of center-center
+- Improved right-alignment calculation to ensure text stays within video bounds
+
 ## [0.3.1] - 2024-06-07
 
 ### Changed

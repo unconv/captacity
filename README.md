@@ -45,6 +45,7 @@ captacity.add_captions(
     line_count=1,
 
     padding = 50,
+    position = ("center", "bottom"),  # Position can be ("left", "center", "right") for x and ("top", "center", "bottom") for y
 )
 ```
 

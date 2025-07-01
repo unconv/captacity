@@ -144,7 +144,7 @@ def add_captions(
     fit_function = None,
 
     padding = 50,
-    position = ("center", "center"), # TODO: Implement this
+    position = ("center", "bottom"),  # Can be ("left", "center", "right") for x and ("top", "center", "bottom") for y
 
     shadow_strength = 1.0,
     shadow_blur = 0.1,
@@ -202,6 +202,16 @@ def add_captions(
         ),
     )
 
+    # Validate position parameter
+    x_pos, y_pos = position
+    valid_x = ["left", "center", "right"]
+    valid_y = ["top", "center", "bottom"]
+    
+    if x_pos not in valid_x:
+        raise ValueError(f"Invalid x position '{x_pos}'. Must be one of {valid_x}")
+    if y_pos not in valid_y:
+        raise ValueError(f"Invalid y position '{y_pos}'. Must be one of {valid_y}")
+
     for caption in captions:
         captions_to_draw = []
         if highlight_current_word:
@@ -222,10 +232,29 @@ def add_captions(
         for current_index, caption in enumerate(captions_to_draw):
             line_data = calculate_lines(caption["text"], font, font_size, stroke_width, text_bbox_width)
 
-            text_y_offset = video.h // 2 - line_data["height"] // 2
+            # Calculate vertical position based on y_pos parameter
+            if y_pos == "center":
+                text_y_offset = video.h // 2 - line_data["height"] // 2
+            elif y_pos == "top":
+                text_y_offset = padding
+            else:  # bottom
+                text_y_offset = video.h - line_data["height"] - padding
+
             index = 0
             for line in line_data["lines"]:
-                pos = ("center", text_y_offset)
+                # Get text size for proper positioning
+                text_size = get_text_size_ex(line["text"], font, font_size, stroke_width)
+                
+                # Calculate horizontal position based on x_pos parameter
+                if x_pos == "center":
+                    x_position = "center"
+                elif x_pos == "left":
+                    x_position = padding
+                else:  # right
+                    # For right alignment, we need to calculate the position that will make the text end at (video.w - padding)
+                    x_position = video.w - text_size[0] - padding
+
+                pos = (x_position, text_y_offset)
 
                 words = line["text"].split()
                 word_list = []
