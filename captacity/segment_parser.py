@@ -21,17 +21,17 @@ def parse(
         "text": "",
     }
 
-    # Merge words that are not separated by spaces
-    for s, segment in enumerate(segments):
-        for w, word in enumerate(segment["words"]):
-            if w > 0 and word["word"][0] != " ":
-                segments[s]["words"][w-1]["word"] += word["word"]
-                segments[s]["words"][w-1]["end"] = word["end"]
-                del segments[s]["words"][w]
-
-    # Parse segments into captions that fit on the video
     for segment in segments:
-        for word in segment["words"]:
+        # Keep joining consecutive pieces to the same word, including punctuation.
+        merged = []
+        for piece in segment["words"]:
+            if merged and not piece["word"].startswith(" "):
+                merged[-1]["word"] += piece["word"]
+                merged[-1]["end"] = piece["end"]
+            else:
+                merged.append(piece.copy())
+
+        for word in merged:
             if caption["start"] is None:
                 caption["start"] = word["start"]
 
